@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TMJH - The Modern Jewellery House</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- jsPDF & html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+                    },
+                    colors: {
+                        app: '#FAF8F3',
+                        card: '#FDFCF9',
+                        border: '#E9E4DB',
+                        primary: '#111111',
+                        secondary: '#666666',
+                        tmjhred: '#D32F2F',
+                        hover: '#F5F2EB'
+                    },
+                    boxShadow: {
+                        'glass': '0 8px 32px rgba(0, 0, 0, 0.04)',
+                        'float': '0 20px 40px -10px rgba(0, 0, 0, 0.06)',
+                        'sm-soft': '0 2px 10px rgba(0, 0, 0, 0.02)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { 
+            background-color: #FAF8F3; 
+            color: #111111; 
+            font-family: 'Inter', sans-serif; 
+            overflow: hidden; 
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* Minimal Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background-color: #E9E4DB; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background-color: #cccccc; }
+
+        /* Hide Number Input Arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+
+        /* Smooth UI Transitions */
+        .smooth-transition { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        /* Glass Panel Effect for Rate Cards */
+        .glass-panel {
+            background: rgba(253, 252, 249, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(233, 228, 219, 0.8);
+        }
+
+        /* Print Styles - EXACT A4 Mapping */
+        @media print {
+            @page { size: A4 portrait; margin: 0; }
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area { 
+                position: absolute; 
+                left: 0; top: 0; 
+                width: 210mm !important; 
+                height: 297mm !important;
+                background: white; 
+                box-shadow: none !important;
+                margin: 0 !important;
+                overflow: hidden;
+            }
+            .no-print { display: none !important; }
+            * { color: #000 !important; background: transparent !important; box-shadow: none !important; }
+            .print-border { border-color: #000 !important; }
+        }
+
+        /* Premium Inputs */
+        .premium-input {
+            width: 100%; 
+            background: rgba(0,0,0,0.02); 
+            border: 1px solid rgba(0,0,0,0.05); 
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 1rem; 
+            color: #111111; 
+            outline: none; 
+            transition: all 0.2s;
+        }
+        .premium-input:focus { border-color: #111111; background: #ffffff; }
+        .premium-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #666666; font-weight: 600; display: block; margin-bottom: 6px; }
+
+        /* Left Side Menu Buttons */
+        .menu-btn {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(17, 17, 17, 0.15);
+            border-radius: 24px;
+            padding: 22px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+        .menu-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.9);
+            border-color: rgba(17, 17, 17, 0.3);
+            box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.08);
+        }
+        .menu-btn-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #111111;
+            transition: transform 0.3s ease;
+        }
+        .menu-btn:hover .menu-btn-icon {
+            transform: scale(1.05);
+        }
+
+        /* Main Fullscreen Views */
+        .fullscreen-view {
+            position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .view-content {
+            width: 100%; max-width: 900px; max-height: 90vh; background: #FDFCF9; border: 1px solid #E9E4DB; border-radius: 32px; box-shadow: 0 24px 60px -12px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen w-full relative">
+
+    <!-- Global Uploaded Logo Watermark (4% opacity) -->
+    <img src="black_logo.png" crossorigin="anonymous" style="opacity: 0.04;" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] object-contain pointer-events-none z-0" alt="">
+
+    <!-- Global Top Layout -->
+    <div class="absolute top-0 left-0 right-0 p-8 flex justify-between items-start z-20 pointer-events-none">
+        <div class="w-1/3 flex justify-start pointer-events-auto select-none">
+            <img src="red_logo.png" crossorigin="anonymous" class="h-14 object-contain" alt="TMJH">
+        </div>
+        <div class="w-1/3 flex justify-center gap-6 pointer-events-auto">
+            <div class="glass-panel rounded-3xl px-8 py-5 flex flex-col items-center justify-center min-w-[160px] shadow-glass">
+                <span class="text-[10px] uppercase tracking-widest text-secondary font-bold mb-1">22KT Gold</span>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-sm font-medium">₹</span>
+                    <span class="text-3xl font-light tracking-tight" id="dash-rate-22k">0</span>
+                </div>
+            </div>
+            <div class="glass-panel rounded-3xl px-8 py-5 flex flex-col items-center justify-center min-w-[160px] shadow-glass">
+                <span class="text-[10px] uppercase tracking-widest text-secondary font-bold mb-1">24KT Gold</span>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-sm font-medium">₹</span>
+                    <span class="text-3xl font-light tracking-tight" id="dash-rate-24k">0</span>
+                </div>
+            </div>
+            <div class="glass-panel rounded-3xl px-8 py-5 flex flex-col items-center justify-center min-w-[160px] shadow-glass">
+                <span class="text-[10px] uppercase tracking-widest text-secondary font-bold mb-1">Silver (Kg)</span>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-sm font-medium">₹</span>
+                    <span class="text-3xl font-light tracking-tight" id="dash-rate-silver">0</span>
+                </div>
+            </div>
+        </div>
+        <div class="w-1/3 flex justify-end pointer-events-auto">
+            <button onclick="UI.openSettingsAuth()" class="w-14 h-14 rounded-full bg-card border border-border flex items-center justify-center text-primary hover:bg-white smooth-transition shadow-sm-soft">
+                <i class="fa-solid fa-gear text-xl"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="w-full h-full relative z-10 overflow-hidden">
+        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-0">
+            <img src="red_logo.png" crossorigin="anonymous" class="h-40 object-contain mb-8" alt="TMJH Logo">
+            <h1 class="text-7xl font-black text-primary tracking-tighter leading-none select-none">TMJH</h1>
+            <p class="text-sm font-bold text-secondary tracking-[0.4em] uppercase mt-4 select-none">The Modern Jewellery House</p>
+        </div>
+        <div class="absolute left-12 top-1/2 -translate-y-1/2 w-[420px] flex flex-col gap-6 z-10 pointer-events-auto">
+            <button onclick="UI.openView('newCustomerView')" class="menu-btn">
+                <div class="menu-btn-icon"><i class="fa-solid fa-user-plus"></i></div>
+                <div>
+                    <h3 class="text-xl font-bold text-primary">New Customer</h3>
+                    <p class="text-xs font-semibold tracking-wider text-secondary uppercase mt-1">Start Deposit</p>
+                </div>
+            </button>
+            <button onclick="UI.openView('searchCustomerView')" class="menu-btn">
+                <div class="menu-btn-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+                <div>
+                    <h3 class="text-xl font-bold text-primary">Search Existing</h3>
+                    <p class="text-xs font-semibold tracking-wider text-secondary uppercase mt-1">History & Top-up</p>
+                </div>
+            </button>
+            <button onclick="UI.openView('finalPayableView')" class="menu-btn">
+                <div class="menu-btn-icon"><i class="fa-solid fa-receipt"></i></div>
+                <div>
+                    <h3 class="text-xl font-bold text-primary">Final Payable</h3>
+                    <p class="text-xs font-semibold tracking-wider text-secondary uppercase mt-1">Billing & Delivery</p>
+                </div>
+            </button>
+        </div>
+    </main>
+
+    <!-- Global Backdrop -->
+    <div id="global-backdrop" class="fixed inset-0 bg-primary/30 backdrop-blur-md z-40 opacity-0 pointer-events-none smooth-transition" onclick="UI.closeAll()"></div>
+
+    <!-- Custom Delete Confirmation Modal -->
+    <div id="deleteConfirmView" class="fixed inset-0 z-[60] flex items-center justify-center opacity-0 pointer-events-none smooth-transition">
+        <div class="bg-card border border-border rounded-3xl p-10 shadow-2xl w-[450px] relative text-center">
+            <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-6"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h2 class="text-2xl font-bold text-primary mb-3">Delete Customer?</h2>
+            <p class="text-sm text-secondary font-medium mb-8">This will permanently delete the customer profile, all deposit history, and associated bills. This action cannot be undone.</p>
+            <div class="flex gap-4">
+                <button onclick="UI.closeDeleteConfirm()" class="flex-1 bg-hover text-primary py-4 rounded-xl font-bold hover:bg-border smooth-transition">Cancel</button>
+                <button onclick="App.deleteCustomer()" class="flex-1 bg-red-600 text-white py-4 rounded-xl font-bold hover:bg-red-700 smooth-transition shadow-sm-soft">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fullscreen-view opacity-0 pointer-events-none translate-y-10 scale-95 smooth-transition">
+        <div class="bg-card border border-border rounded-[2rem] p-12 shadow-float w-[450px] relative">
+            <button onclick="UI.closeAll()" class="absolute top-6 right-6 w-10 h-10 rounded-full bg-hover flex items-center justify-center text-secondary hover:text-primary smooth-transition"><i class="fa-solid fa-xmark"></i></button>
+            <h2 class="text-2xl font-bold tracking-tight mb-8 text-center">Manager Access</h2>
+            <div class="space-y-6">
+                <div>
+                    <label class="premium-label">Username</label>
+                    <input type="text" id="login-user" value="admin" class="premium-input bg-app">
+                </div>
+                <div>
+                    <label class="premium-label">Password</label>
+                    <input type="password" id="login-pass" placeholder="Enter password" class="premium-input bg-app">
+                </div>
+                <button onclick="App.login()" class="w-full bg-primary text-white rounded-2xl py-4 font-semibold text-lg hover:bg-black smooth-transition mt-4 shadow-sm-soft">Login</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Settings -->
+    <div id="settingsView" class="fullscreen-view opacity-0 pointer-events-none translate-y-10 scale-95 smooth-transition">
+        <div class="view-content relative h-[85vh]">
+            <div class="px-10 py-8 border-b border-border flex justify-between items-center bg-card shrink-0">
+                <h2 class="text-2xl font-bold tracking-tight">Admin Settings</h2>
+                <button onclick="UI.closeAll()" class="w-12 h-12 rounded-full bg-hover flex items-center justify-center text-primary smooth-transition hover:bg-border"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto p-10 space-y-10 bg-app">
+                <section>
+                    <h3 class="text-[11px] uppercase tracking-[0.2em] text-secondary font-bold mb-6">Today's Rates</h3>
+                    <div class="grid grid-cols-3 gap-6">
+                        <div class="bg-card p-6 rounded-2xl border border-border shadow-sm-soft">
+                            <label class="premium-label">22KT Gold (Per g)</label>
+                            <div class="flex items-center gap-2 mt-2">
+                                <span class="text-secondary font-medium text-lg">₹</span>
+                                <input type="number" id="set-rate-22k" class="premium-input bg-transparent !p-0 text-3xl font-light outline-none border-none">
+                            </div>
+                        </div>
+                        <div class="bg-card p-6 rounded-2xl border border-border shadow-sm-soft">
+                            <label class="premium-label">24KT Gold (Per g)</label>
+                            <div class="flex items-center gap-2 mt-2">
+                                <span class="text-secondary font-medium text-lg">₹</span>
+                                <input type="number" id="set-rate-24k" class="premium-input bg-transparent !p-0 text-3xl font-light outline-none border-none">
+                            </div>
+                        </div>
+                        <div class="bg-card p-6 rounded-2xl border border-border shadow-sm-soft">
+                            <label class="premium-label">Silver (Per g)</label>
+                            <div class="flex items-center gap-2 mt-2">
+                                <span class="text-secondary font-medium text-lg">₹</span>
+                                <input type="number" id="set-rate-silver" class="premium-input bg-transparent !p-0 text-3xl font-light outline-none border-none">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <section>
+                    <h3 class="text-[11px] uppercase tracking-[0.2em] text-secondary font-bold mb-6">Fixed Charges</h3>
+                    <div class="bg-card p-6 rounded-2xl border border-border w-1/3 shadow-sm-soft">
+                        <label class="premium-label">Hallmarking (HM) Per Piece (₹)</label>
+                        <input type="number" id="set-hm" class="premium-input bg-app mt-2">
+                    </div>
+                </section>
+
+                <section>
+                    <h3 class="text-[11px] uppercase tracking-[0.2em] text-secondary font-bold mb-6">Store Details</h3>
+                    <div class="grid grid-cols-2 gap-6 bg-card p-8 rounded-[2rem] border border-border shadow-sm-soft">
+                        <div><label class="premium-label">GST Number</label><input type="text" id="set-gst" class="premium-input bg-app mt-1"></div>
+                        <div><label class="premium-label">Bill Book Number</label><input type="text" id="set-billbook" class="premium-input bg-app mt-1"></div>
+                        <div class="col-span-2"><label class="premium-label">Shop Address</label><input type="text" id="set-address" class="premium-input bg-app mt-1"></div>
+                        <div><label class="premium-label">Phone Number</label><input type="text" id="set-phone" class="premium-input bg-app mt-1"></div>
+                        <div class="col-span-2"><label class="premium-label">Receipt Footer Message</label><input type="text" id="set-footer" class="premium-input bg-app mt-1"></div>
+                    </div>
+                </section>
+            </div>
+            
+            <div class="p-8 border-t border-border bg-card shrink-0 flex justify-between items-center">
+                <button onclick="App.logout()" class="px-6 py-4 text-red-600 font-bold text-sm hover:bg-red-50 rounded-xl smooth-transition">Logout Manager</button>
+                <button onclick="App.saveSettings()" class="px-10 py-4 bg-primary text-white rounded-2xl font-bold text-lg hover:bg-black smooth-transition shadow-sm-soft">Save All Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Customer Modal -->
+    <div id="newCustomerView" class="fullscreen-view opacity-0 pointer-events-none translate-y-10 scale-95 smooth-transition">
+        <div class="view-content relative">
+            <div class="px-10 py-8 border-b border-border flex justify-between items-center bg-card shrink-0">
+                <h2 class="text-2xl font-bold tracking-tight">New Customer & Deposit</h2>
+                <button onclick="UI.closeAll()" class="w-12 h-12 rounded-full bg-hover flex items-center justify-center text-primary smooth-transition hover:bg-border"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto p-10 bg-app">
+                <form id="form-new-customer" onsubmit="App.processNewCustomer(event)" class="space-y-10">
+                    <div class="grid grid-cols-2 gap-x-8 gap-y-6">
+                        <div class="col-span-2"><h3 class="text-[11px] uppercase tracking-[0.2em] text-secondary font-bold mb-2">Profile Details</h3></div>
+                        <div><label class="premium-label">Customer Name</label><input type="text" id="nc-name" required class="premium-input bg-card shadow-sm-soft"></div>
+                        <div><label class="premium-label">Phone Number</label><input type="tel" id="nc-phone" required class="premium-input bg-card shadow-sm-soft"></div>
+                        <div class="col-span-2"><label class="premium-label">Address</label><input type="text" id="nc-address" class="premium-input bg-card shadow-sm-soft"></div>
+
+                        <div class="col-span-2 mt-6"><h3 class="text-[11px] uppercase tracking-[0.2em] text-secondary font-bold mb-2">Investment Details</h3></div>
+                        <div>
+                            <label class="premium-label">Gold Type</label>
+                            <select id="nc-gold-type" class="premium-input bg-card shadow-sm-soft" onchange="Calc.previewNewCustomerGold()">
+                                <option value="22KT">22KT Gold</option>
+                                <option value="24KT">24KT Gold</option>
+                                <option value="Silver">Silver</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="premium-label">Intended Product</label>
+                            <select id="nc-product" class="premium-input bg-card shadow-sm-soft">
+                                <option value="Chain">Chain</option>
+                                <option value="Ring">Ring</option>
+                                <option value="Necklace">Necklace</option>
+                                <option value="Bracelet">Bracelet</option>
+                                <option value="Pendant">Pendant</option>
+                                <option value="Custom">Custom</option>
+                            </select>
+                        </div>
+                        <div class="col-span-2 bg-card p-10 rounded-[2rem] border border-border shadow-sm-soft mt-4">
+                            <label class="text-sm font-bold mb-4 block uppercase tracking-wider text-secondary">Amount Paid (₹)</label>
+                            <input type="number" id="nc-amount" required class="w-full text-6xl font-light outline-none bg-transparent mb-8 placeholder-gray-300" placeholder="0" oninput="Calc.previewNewCustomerGold()">
+                            
+                            <div class="flex justify-between items-center border-t border-border pt-6">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-widest text-secondary font-bold mb-1">Auto-applied Rate</p>
+                                    <p class="font-medium text-xl" id="nc-rate-preview">₹0 /g</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-[10px] uppercase tracking-widest text-secondary font-bold mb-1 text-green-600">Purchased Gold</p>
+                                    <p class="text-3xl font-bold text-green-600" id="nc-gold-preview">0.000 g</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-6">
+                        <button type="submit" class="w-full bg-primary text-white rounded-[1.5rem] py-5 font-bold text-lg hover:bg-black smooth-transition shadow-float">Save & Generate Receipt</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search / Top-up Modal -->
+    <div id="searchCustomerView" class="fullscreen-view opacity-0 pointer-events-none translate-y-10 scale-95 smooth-transition">
+        <div class="view-content relative h-[85vh]">
+            <div class="p-10 border-b border-border bg-card shrink-0 flex flex-col gap-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold tracking-tight">Customer Directory</h2>
+                    <div class="flex gap-4">
+                        <button id="btn-delete-customer" onclick="UI.openDeleteConfirm()" class="hidden px-5 py-2.5 bg-red-50 text-red-600 rounded-xl text-sm font-bold hover:bg-red-100 smooth-transition"><i class="fa-solid fa-trash mr-2"></i>Delete Customer</button>
+                        <button onclick="UI.closeAll()" class="w-12 h-12 rounded-full bg-hover flex items-center justify-center text-primary smooth-transition hover:bg-border"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+                
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-6 top-1/2 transform -translate-y-1/2 text-secondary text-lg"></i>
+                    <input type="text" id="search-input" placeholder="Search by Mobile, Name, or ID..." class="w-full bg-app border border-border rounded-2xl py-5 pl-16 pr-6 text-lg font-medium text-primary focus:outline-none focus:border-primary smooth-transition shadow-sm-soft" oninput="App.handleSearch()">
+                </div>
+                <div id="search-results-dropdown" class="absolute left-10 right-10 top-40 mt-2 bg-card border border-border rounded-2xl shadow-float max-h-64 overflow-y-auto z-20 hidden"></div>
+            </div>
+
+            <!-- Profile Area -->
+            <div id="customer-profile-area" class="flex-1 overflow-y-auto hidden flex-col bg-app">
+                <div class="p-10 border-b border-border bg-card">
+                    <h3 class="text-4xl font-black tracking-tight mb-3" id="prof-name">Name</h3>
+                    <p class="text-secondary font-medium text-lg" id="prof-phone">Phone • Address</p>
+                    <p class="text-sm font-bold text-primary mt-1 bg-hover inline-block px-4 py-2 rounded-lg border border-border" id="prof-product">Target: ---</p>
+                    
+                    <div class="grid grid-cols-2 gap-6 mt-8">
+                        <div class="bg-app p-8 rounded-[1.5rem] border border-border shadow-sm-soft">
+                            <p class="text-[11px] uppercase tracking-widest text-secondary font-bold mb-2">Total Amount Paid</p>
+                            <p class="font-light tracking-tight text-3xl" id="prof-total-amt">₹0</p>
+                        </div>
+                        <div class="bg-app p-8 rounded-[1.5rem] border border-border shadow-sm-soft">
+                            <p class="text-[11px] uppercase tracking-widest text-secondary font-bold mb-2 text-green-600">Total Gold Purchased</p>
+                            <p class="font-bold tracking-tight text-3xl text-green-600" id="prof-total-gold">0.000 g</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-10">
+                    <div class="flex justify-between items-center mb-8">
+                        <h4 class="text-[11px] uppercase tracking-[0.2em] text-secondary font-bold">Investment History</h4>
+                        <button onclick="UI.showAddDepositForm()" class="bg-primary text-white px-6 py-3 rounded-xl text-sm font-bold shadow-sm-soft hover:bg-black smooth-transition">+ New Deposit</button>
+                    </div>
+
+                    <!-- Inline Deposit -->
+                    <div id="inline-deposit-form" class="bg-card p-10 rounded-[2rem] border border-border mb-8 hidden shadow-glass">
+                        <div class="flex gap-8 items-end">
+                            <div class="flex-1">
+                                <label class="premium-label">Deposit Amount (₹)</label>
+                                <input type="number" id="id-amount" class="w-full text-4xl font-light outline-none bg-transparent border-b border-border focus:border-primary py-3" placeholder="0" oninput="Calc.previewInlineDeposit()">
+                            </div>
+                            <div class="w-1/3">
+                                <label class="premium-label">Gold Type</label>
+                                <input type="text" id="id-type" class="premium-input bg-app font-bold" readonly>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center mt-8 pt-6 border-t border-border">
+                            <div class="text-sm font-semibold text-secondary uppercase tracking-wider">Added Gold: <span class="font-bold text-green-600 text-2xl ml-3" id="id-preview">0.000 g</span> <span class="ml-2 text-xs lowercase">(@ <span id="id-rate">₹0</span>/g)</span></div>
+                            <div class="flex gap-4">
+                                <button onclick="UI.hideAddDepositForm()" class="px-6 py-3 font-bold text-secondary hover:bg-hover rounded-xl smooth-transition">Cancel</button>
+                                <button onclick="App.saveInlineDeposit()" class="px-8 py-3 bg-primary text-white font-bold rounded-xl hover:bg-black smooth-transition shadow-sm-soft">Confirm Deposit</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-card rounded-[1.5rem] border border-border overflow-hidden shadow-sm-soft">
+                        <table class="w-full text-left">
+                            <thead class="bg-app border-b border-border">
+                                <tr>
+                                    <th class="py-5 px-8 text-[10px] uppercase tracking-[0.2em] text-secondary font-bold">Date</th>
+                                    <th class="py-5 px-8 text-[10px] uppercase tracking-[0.2em] text-secondary font-bold">Amount</th>
+                                    <th class="py-5 px-8 text-[10px] uppercase tracking-[0.2em] text-secondary font-bold">Rate</th>
+                                    <th class="py-5 px-8 text-[10px] uppercase tracking-[0.2em] text-secondary font-bold text-right">Gold Added</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-tbody" class="divide-y divide-border text-sm font-medium"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Final Payable Modal (Strict Flex Layout) -->
+    <div id="finalPayableView" class="fullscreen-view opacity-0 pointer-events-none translate-y-10 scale-95 smooth-transition">
+        <div class="w-full max-w-4xl h-[90vh] bg-app border border-border rounded-[2rem] shadow-2xl flex flex-col overflow-hidden relative">
+            
+            <!-- HEADER -->
+            <div class="px-8 py-5 border-b border-border bg-card shrink-0 flex justify-between items-start z-20">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight">Final Payable & Billing</h2>
+                    <div class="flex gap-2 mt-3 bg-app p-1 rounded-xl border border-border inline-flex">
+                        <button class="bill-tab px-6 py-2 text-sm font-bold rounded-lg bg-white shadow-sm-soft smooth-transition" data-type="investment" onclick="UI.switchBillTab('investment')">From Investment</button>
+                        <button class="bill-tab px-6 py-2 text-sm font-bold rounded-lg text-secondary hover:text-primary smooth-transition" data-type="walkin" onclick="UI.switchBillTab('walkin')">Direct Walk-in</button>
+                    </div>
+                </div>
+                <button onclick="UI.closeAll()" class="w-12 h-12 rounded-full bg-hover flex items-center justify-center text-primary smooth-transition hover:bg-border"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- BODY -->
+            <div class="flex-1 overflow-y-auto p-8 flex flex-col gap-6 z-10 bg-app">
+                <div id="bill-customer-section">
+                    <div id="bill-search-wrapper" class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-6 top-1/2 transform -translate-y-1/2 text-secondary text-lg"></i>
+                        <input type="text" id="bill-search" placeholder="Search investor by Name or Mobile..." class="w-full bg-card border border-border rounded-2xl py-4 pl-16 pr-6 font-medium focus:outline-none focus:border-primary shadow-sm-soft" oninput="App.handleBillSearch()">
+                        <div id="bill-search-results" class="absolute w-full mt-2 bg-card border border-border rounded-2xl shadow-float max-h-48 overflow-y-auto z-20 hidden"></div>
+                    </div>
+
+                    <div id="bill-walkin-wrapper" class="hidden grid grid-cols-2 gap-4 bg-card p-6 rounded-[1.5rem] border border-border shadow-sm-soft mt-4">
+                        <div class="col-span-2"><h3 class="text-[11px] uppercase tracking-[0.2em] text-secondary font-bold">Walk-in Customer Info</h3></div>
+                        <div><input type="text" id="bw-name" placeholder="Full Name" class="premium-input bg-app"></div>
+                        <div><input type="tel" id="bw-phone" placeholder="Phone Number" class="premium-input bg-app"></div>
+                        <div class="col-span-2"><input type="text" id="bw-address" placeholder="Address" class="premium-input bg-app"></div>
+                    </div>
+
+                    <div id="bill-selected-customer" class="hidden bg-card p-6 rounded-[1.5rem] border border-border shadow-sm-soft flex justify-between items-center mt-4">
+                        <div>
+                            <p class="font-black text-xl" id="bsc-name">---</p>
+                            <p class="text-sm text-secondary font-medium mt-1" id="bsc-phone">---</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] uppercase tracking-widest text-secondary font-bold mb-1">Total Gold Purchased</p>
+                            <p class="font-bold text-green-600 text-xl" id="bsc-gold">0.000 g</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-x-6 gap-y-4">
+                    <div class="col-span-2"><h3 class="text-[11px] uppercase tracking-[0.2em] text-primary font-bold border-b border-border pb-2">Jewellery Details</h3></div>
+                    <div><label class="premium-label">Product Name</label><input type="text" id="bill-product" class="premium-input bg-card shadow-sm-soft"></div>
+                    <div>
+                        <label class="premium-label">Gold Type & Rate</label>
+                        <div class="flex gap-2">
+                            <select id="bill-gold-type" class="premium-input bg-card shadow-sm-soft w-1/3" onchange="Calc.updateBillRate()">
+                                <option value="22KT">22KT</option><option value="24KT">24KT</option><option value="Silver">Silver</option>
+                            </select>
+                            <input type="number" id="bill-rate" class="premium-input bg-card w-2/3 font-bold shadow-sm-soft" oninput="Calc.calculateFinalBill()">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="premium-label">Final Gross Weight (g)</label>
+                        <input type="number" id="bill-weight" step="0.001" class="premium-input bg-card text-xl font-bold py-3 shadow-sm-soft" oninput="Calc.calculateFinalBill()">
+                    </div>
+                    <div>
+                        <label class="premium-label">Making Charge (%)</label>
+                        <input type="number" id="bill-making" value="0" class="premium-input bg-card py-3 font-bold shadow-sm-soft" oninput="Calc.calculateFinalBill()">
+                    </div>
+                    <div>
+                        <label class="premium-label">HM Count (Pieces)</label>
+                        <div class="flex items-center gap-2">
+                            <button onclick="Calc.updateHmCount(-1)" class="w-12 h-[50px] rounded-xl bg-hover border border-border text-primary font-bold shadow-sm-soft hover:bg-white smooth-transition"><i class="fa-solid fa-minus"></i></button>
+                            <input type="number" id="bill-hm-count" value="1" readonly class="flex-1 text-center premium-input bg-card py-3 font-bold shadow-sm-soft pointer-events-none">
+                            <button onclick="Calc.updateHmCount(1)" class="w-12 h-[50px] rounded-xl bg-hover border border-border text-primary font-bold shadow-sm-soft hover:bg-white smooth-transition"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="flex items-end">
+                        <div class="bg-card px-6 py-3 rounded-xl border border-border w-full flex justify-between items-center shadow-sm-soft mb-1">
+                            <span class="text-[11px] uppercase tracking-widest text-secondary font-bold">GST</span>
+                            <span class="font-bold text-base text-primary">3% (Fixed)</span>
+                        </div>
+                    </div>
+
+                    <div class="col-span-2 bg-hover p-6 rounded-[1.5rem] border border-border mt-2 shadow-sm-soft">
+                        <h3 class="text-[11px] uppercase tracking-[0.2em] text-secondary font-bold mb-4">Old Gold Exchange <span class="text-green-600 ml-2">(GST Exempt)</span></h3>
+                        <div class="grid grid-cols-2 gap-6">
+                            <div><label class="premium-label">Old Gold Weight (g)</label><input type="number" id="bill-old-weight" value="0" step="0.001" class="premium-input bg-card shadow-sm-soft" oninput="Calc.calculateFinalBill()"></div>
+                            <div>
+                                <label class="premium-label">Old Gold Purity</label>
+                                <select id="bill-old-purity" class="premium-input bg-card shadow-sm-soft" onchange="Calc.calculateFinalBill()">
+                                    <option value="22KT">22KT Gold</option>
+                                    <option value="24KT">24KT Gold</option>
+                                    <option value="18KT">18KT Gold</option>
+                                    <option value="Silver">Silver</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hidden elements strictly to store string values for invoice generation parsing safely -->
+                <div class="hidden">
+                    <span id="calc-nw">0.000 g</span>
+                    <span id="calc-ig">- 0.000 g</span>
+                    <span id="calc-bw">0.000 g</span>
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <div class="bg-primary text-white px-8 py-6 shrink-0 relative flex flex-col justify-center border-t border-gray-800 z-20">
+                <img src="black_logo.png" crossorigin="anonymous" class="absolute inset-0 opacity-[0.03] w-full h-full object-cover pointer-events-none filter invert" alt="">
+                <div class="flex gap-8 relative z-10 w-full items-center">
+                    
+                    <div class="flex-1 text-[13px] space-y-1.5 font-medium border-r border-gray-800 pr-8">
+                        <div class="flex justify-between text-gray-400"><span>Gold Value:</span><span id="calc-gv">₹0</span></div>
+                        <div class="flex justify-between text-gray-400"><span>Making (<span id="lbl-mak-pct">0</span>%):</span><span id="calc-mak">₹0</span></div>
+                        <div class="flex justify-between text-gray-400"><span>GST (3%):</span><span id="calc-gst-amt">₹0</span></div>
+                        <div class="flex justify-between text-gray-400"><span>HM (<span id="lbl-hm-count">1</span> pcs):</span><span id="calc-hm-amt">₹0</span></div>
+                    </div>
+                    
+                    <div class="flex-1 text-[13px] space-y-1.5 font-medium border-r border-gray-800 pr-8">
+                        <div class="flex justify-between font-bold text-white mb-2 pb-2 border-b border-gray-700"><span>Subtotal:</span><span id="calc-sub">₹0</span></div>
+                        <div class="flex justify-between text-green-400"><span>Old Gold (-):</span><span id="calc-old">- ₹0</span></div>
+                    </div>
+                    
+                    <div class="flex-1 flex flex-col justify-between items-end pl-2">
+                        <div class="text-right w-full mb-3">
+                            <span class="text-gray-400 uppercase tracking-widest text-[10px] font-bold block mb-1">Final Payable</span>
+                            <span class="text-4xl font-black text-white" id="calc-final">₹0</span>
+                        </div>
+                        <button onclick="App.generateFinalBill()" class="w-full bg-white text-primary rounded-xl py-3 font-bold hover:bg-gray-200 smooth-transition shadow-sm-soft">Complete Sale</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Print / Export Overlay -->
+    <div id="print-overlay" class="fixed inset-0 z-[100] bg-app flex-col items-center justify-start overflow-y-auto pt-6 pb-20 opacity-0 pointer-events-none smooth-transition">
+        
+        <div class="flex gap-4 mb-6 no-print sticky top-4 z-50 bg-app p-4 rounded-2xl shadow-float border border-border">
+            <button onclick="window.print()" class="px-6 py-3 bg-primary text-white rounded-xl font-bold hover:bg-black smooth-transition"><i class="fa-solid fa-print mr-2"></i> Print</button>
+            <button onclick="App.downloadPDF()" class="px-6 py-3 bg-white text-primary border border-border rounded-xl font-bold hover:bg-hover smooth-transition"><i class="fa-solid fa-file-pdf mr-2"></i> Save PDF</button>
+            <button onclick="App.downloadImage()" class="px-6 py-3 bg-white text-primary border border-border rounded-xl font-bold hover:bg-hover smooth-transition"><i class="fa-solid fa-image mr-2"></i> Save Image</button>
+            <div class="w-px bg-border mx-2"></div>
+            <button onclick="UI.closePrint()" class="px-6 py-3 bg-hover text-primary rounded-xl font-bold hover:bg-border smooth-transition">Close</button>
+        </div>
+        
+        <!-- Printable Document Area: Exact A4 Dimensions -->
+        <div id="print-area" class="bg-white w-[210mm] min-h-[297mm] p-[12mm] shadow-2xl relative text-primary font-sans box-border mx-auto print:shadow-none print:w-[210mm] print:min-h-[297mm] print:m-0 flex flex-col justify-between overflow-hidden text-[14px]">
+            
+            <!-- Strict A4 Black Watermark Logo -->
+            <img id="print-watermark" src="black_logo.png" crossorigin="anonymous" style="opacity: 0.04; width:80%;" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 object-contain z-0 pointer-events-none" alt="">
+
+            <div class="relative z-10 flex flex-col h-full w-full">
+                <!-- Header -->
+                <div class="flex justify-between items-center border-b-[3px] print-border border-primary pb-4 mb-5 w-full">
+                    <!-- Left Column -->
+                    <div class="flex items-center gap-[18px]">
+                        <img src="red_logo.png" crossorigin="anonymous" class="h-20 object-contain" alt="TMJH Logo">
+                        <div class="flex flex-col justify-center text-left">
+                            <h2 class="text-[28px] font-black text-tmjhred tracking-tighter leading-none mb-1">TMJH</h2>
+                            <p class="text-[10px] font-bold text-secondary tracking-[0.2em] uppercase mb-1.5">The Modern Jewellery House</p>
+                            <p class="text-[13px] font-medium text-primary leading-tight mt-1" id="p-sd-address">Address</p>
+                            <p class="text-[13px] font-medium text-primary leading-tight mt-0.5">GSTIN: <span class="font-mono font-bold" id="p-sd-gst">---</span></p>
+                            <p class="text-[13px] font-medium text-primary leading-tight mt-0.5">Ph: <span id="p-sd-phone">---</span></p>
+                        </div>
+                    </div>
+                    
+                    <!-- Right Column -->
+                    <div class="flex flex-col justify-center items-end text-right h-full">
+                        <h1 class="text-2xl font-black tracking-widest uppercase mb-3 text-primary" id="p-doc-type">INVOICE</h1>
+                        <p class="text-[13px] font-medium text-primary font-mono mb-1.5">NO: <span id="p-no" class="font-bold">---</span></p>
+                        <p class="text-[13px] font-medium text-primary font-mono mb-1.5">DATE: <span id="p-date">---</span></p>
+                        <p class="text-[13px] font-medium text-primary font-mono">BOOK: <span id="p-sd-billbook">---</span></p>
+                    </div>
+                </div>
+
+                <!-- Dynamic Content Area -->
+                <div id="p-content-area" class="flex-1 w-full"></div>
+
+                <!-- Footer Section -->
+                <div class="mt-8 pt-6 border-t-[3px] print-border border-primary flex justify-between items-end w-full">
+                    <div class="text-center w-48">
+                        <div class="border-b print-border border-primary mb-2 h-10"></div>
+                        <p class="text-[11px] uppercase tracking-widest font-bold text-secondary">Customer Signature</p>
+                    </div>
+                    <div class="text-center flex-1 px-4">
+                        <p class="text-[14px] font-black tracking-[0.2em] uppercase mb-1">Thank You • Visit Again</p>
+                        <p class="text-[11px] text-secondary font-bold uppercase tracking-wider" id="p-sd-footer">Goods once sold will not be taken back.</p>
+                    </div>
+                    <div class="text-center w-48">
+                        <p class="font-black text-[13px] mb-2 uppercase tracking-widest">For TMJH</p>
+                        <div class="border-b print-border border-primary mb-2 h-6"></div>
+                        <p class="text-[11px] uppercase tracking-widest font-bold text-secondary">Authorized Signatory</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-8 left-1/2 transform -translate-x-1/2 -translate-y-20 bg-primary text-white px-8 py-4 rounded-full font-bold tracking-wide shadow-float opacity-0 pointer-events-none smooth-transition z-[200]">
+        Message
+    </div>
+
+    <!-- MAIN JAVASCRIPT -->
+    <script>
+        // ================= STATE & CONFIG =================
+        const State = {
+            rates: { k22: 6800, k24: 7300, silver: 85 },
+            settings: {
+                hmCharge: 45,
+                gstNumber: "22AAAAA0000A1Z5",
+                billBook: "A-01",
+                shopAddress: "123 Modern Avenue, Luxury Mall",
+                phone: "+91 98765 43210",
+                footer: "Subject to local jurisdiction. Goods once sold will not be taken back."
+            },
+            customers: [],
+            isManagerLoggedIn: false,
+            selectedCustomer: null,
+            billMode: 'investment'
+        };
+
+        const Storage = {
+            init() {
+                try {
+                    const data = localStorage.getItem('tmjh_db');
+                    if (data) {
+                        const parsed = JSON.parse(data);
+                        State.rates = parsed.rates || State.rates;
+                        State.settings = parsed.settings || State.settings;
+                        State.customers = parsed.customers || [];
+                    } else {
+                        this.save();
+                    }
+                } catch(e) {
+                    console.error("Storage Initialization Error: ", e);
+                    this.save();
+                }
+            },
+            save() {
+                localStorage.setItem('tmjh_db', JSON.stringify({
+                    rates: State.rates,
+                    settings: State.settings,
+                    customers: State.customers
+                }));
+            }
+        };
+
+        const Sync = {
+            API_URL: "https://script.google.com/macros/s/AKfycbz_stub_url/exec", 
+            async send(action, payload) {
+                try {
+                    fetch(this.API_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action, ...payload })
+                    });
+                } catch(e) { console.error("Sync Error", e); }
+            }
+        };
+
+        // ================= UI CONTROLLER =================
+        const UI = {
+            init() {
+                this.updateDashboardRates();
+            },
+            
+            updateDashboardRates() {
+                const r22k = document.getElementById('dash-rate-22k');
+                const r24k = document.getElementById('dash-rate-24k');
+                const rSil = document.getElementById('dash-rate-silver');
+                
+                if (r22k) r22k.textContent = this.fmtC(State.rates.k22 * 10).replace('₹', '').trim();
+                if (r24k) r24k.textContent = this.fmtC(State.rates.k24 * 10).replace('₹', '').trim();
+                if (rSil) rSil.textContent = this.fmtC(State.rates.silver * 1000).replace('₹', '').trim();
+            },
+
+            openView(id) {
+                this.closeAllSync();
+                const backdrop = document.getElementById('global-backdrop');
+                if(backdrop) {
+                    backdrop.classList.remove('opacity-0', 'pointer-events-none');
+                    backdrop.classList.add('opacity-100', 'pointer-events-auto');
+                }
+
+                const view = document.getElementById(id);
+                if(view) {
+                    view.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-10', 'scale-95');
+                    view.classList.add('opacity-100', 'pointer-events-auto', 'translate-y-0', 'scale-100');
+                }
+                
+                if(id === 'newCustomerView') {
+                    const form = document.getElementById('form-new-customer');
+                    if(form) form.reset();
+                    Calc.previewNewCustomerGold();
+                }
+                
+                if(id === 'searchCustomerView') {
+                    const searchInput = document.getElementById('search-input');
+                    const profileArea = document.getElementById('customer-profile-area');
+                    const resultsDropdown = document.getElementById('search-results-dropdown');
+                    const delBtn = document.getElementById('btn-delete-customer');
+                    if(searchInput) searchInput.value = '';
+                    if(profileArea) profileArea.classList.add('hidden');
+                    if(resultsDropdown) resultsDropdown.classList.add('hidden');
+                    if(delBtn) delBtn.classList.add('hidden');
+                }
+                
+                if(id === 'finalPayableView') {
+                    this.switchBillTab('investment');
+                    
+                    const inputsToClear = ['bill-search', 'bw-name', 'bw-phone', 'bw-address', 'bill-product', 'bill-weight', 'bill-old-weight'];
+                    inputsToClear.forEach(iid => {
+                        const el = document.getElementById(iid);
+                        if (el) el.value = '';
+                    });
+
+                    const selectedCust = document.getElementById('bill-selected-customer');
+                    if(selectedCust) selectedCust.classList.add('hidden');
+                    State.selectedCustomer = null;
+                    
+                    const billGoldType = document.getElementById('bill-gold-type');
+                    if(billGoldType) billGoldType.value = '22KT';
+
+                    const billMaking = document.getElementById('bill-making');
+                    if(billMaking) billMaking.value = '0';
+                    
+                    const billHmCount = document.getElementById('bill-hm-count');
+                    if(billHmCount) billHmCount.value = '1';
+
+                    const billOldPurity = document.getElementById('bill-old-purity');
+                    if(billOldPurity) billOldPurity.value = '22KT';
+
+                    Calc.updateBillRate(); 
+                }
+            },
+
+            openSettingsAuth() {
+                if(State.isManagerLoggedIn) {
+                    this.openView('settingsView');
+                    document.getElementById('set-rate-22k').value = State.rates.k22;
+                    document.getElementById('set-rate-24k').value = State.rates.k24;
+                    document.getElementById('set-rate-silver').value = State.rates.silver;
+                    document.getElementById('set-hm').value = State.settings.hmCharge;
+                    document.getElementById('set-gst').value = State.settings.gstNumber;
+                    document.getElementById('set-billbook').value = State.settings.billBook;
+                    document.getElementById('set-address').value = State.settings.shopAddress;
+                    document.getElementById('set-phone').value = State.settings.phone;
+                    document.getElementById('set-footer').value = State.settings.footer;
+                } else {
+                    this.openView('loginModal');
+                }
+            },
+
+            closeAllSync() {
+                document.querySelectorAll('.fullscreen-view').forEach(el => {
+                    if(el.id !== 'deleteConfirmView') {
+                        el.classList.remove('opacity-100', 'pointer-events-auto', 'translate-y-0', 'scale-100');
+                        el.classList.add('opacity-0', 'pointer-events-none', 'translate-y-10', 'scale-95');
+                    }
+                });
+                const backdrop = document.getElementById('global-backdrop');
+                if(backdrop) {
+                    backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+                    backdrop.classList.add('opacity-0', 'pointer-events-none');
+                }
+                State.selectedCustomer = null;
+            },
+
+            closeAll() {
+                this.closeAllSync();
+            },
+
+            openDeleteConfirm() {
+                const modal = document.getElementById('deleteConfirmView');
+                if(modal) {
+                    modal.classList.remove('opacity-0', 'pointer-events-none');
+                    modal.classList.add('opacity-100', 'pointer-events-auto');
+                }
+            },
+
+            closeDeleteConfirm() {
+                const modal = document.getElementById('deleteConfirmView');
+                if(modal) {
+                    modal.classList.remove('opacity-100', 'pointer-events-auto');
+                    modal.classList.add('opacity-0', 'pointer-events-none');
+                }
+            },
+
+            showToast(msg) {
+                const t = document.getElementById('toast');
+                if(!t) return;
+                t.textContent = msg;
+                t.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-20');
+                t.classList.add('opacity-100', 'pointer-events-auto', 'translate-y-0');
+                setTimeout(() => {
+                    t.classList.remove('opacity-100', 'pointer-events-auto', 'translate-y-0');
+                    t.classList.add('opacity-0', 'pointer-events-none', '-translate-y-20');
+                }, 3000);
+            },
+
+            fmtC(num) { return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(num || 0); },
+            fmtW(num) { return parseFloat(num || 0).toFixed(3) + ' g'; },
+
+            renderSearchResults(results, dropdownId, onclickFnStr) {
+                const dd = document.getElementById(dropdownId);
+                if(!dd) return;
+                if(results.length === 0) {
+                    dd.innerHTML = `<div class="p-6 text-sm text-secondary text-center font-bold">No results found</div>`;
+                } else {
+                    dd.innerHTML = results.map(c => `
+                        <div class="p-6 border-b border-border hover:bg-hover cursor-pointer smooth-transition" onclick="${onclickFnStr}('${c.id}')">
+                            <p class="font-bold text-lg text-primary">${c.name}</p>
+                            <p class="text-xs font-bold tracking-widest uppercase text-secondary mt-1">${c.phone}</p>
+                        </div>
+                    `).join('');
+                }
+                dd.classList.remove('hidden');
+            },
+
+            loadProfile(id) {
+                const c = State.customers.find(x => x.id === id);
+                if(!c) return;
+                State.selectedCustomer = c;
+                
+                document.getElementById('search-results-dropdown').classList.add('hidden');
+                document.getElementById('search-input').value = '';
+                
+                document.getElementById('customer-profile-area').classList.remove('hidden');
+                document.getElementById('customer-profile-area').classList.add('flex');
+                
+                document.getElementById('btn-delete-customer').classList.remove('hidden');
+
+                document.getElementById('prof-name').textContent = c.name;
+                document.getElementById('prof-phone').textContent = `${c.phone} ${c.address ? '• ' + c.address : ''}`;
+                document.getElementById('prof-product').textContent = `Target: ${c.product}`;
+                
+                let totAmt = 0; let totGold = 0;
+                c.deposits.forEach(d => { totAmt += d.amount; totGold += d.grams; });
+                
+                document.getElementById('prof-total-gold').textContent = this.fmtW(totGold);
+                document.getElementById('prof-total-amt').textContent = this.fmtC(totAmt);
+
+                document.getElementById('id-type').value = c.goldType;
+                const currRate = c.goldType === '24KT' ? State.rates.k24 : c.goldType === 'Silver' ? State.rates.silver : State.rates.k22;
+                document.getElementById('id-rate').textContent = this.fmtC(currRate);
+                document.getElementById('id-amount').value = '';
+                document.getElementById('id-preview').textContent = '0.000 g';
+                this.hideAddDepositForm();
+
+                const tbody = document.getElementById('history-tbody');
+                const sorted = [...c.deposits].sort((a,b) => new Date(b.date+' '+b.time) - new Date(a.date+' '+a.time));
+                tbody.innerHTML = sorted.map(d => `
+                    <tr class="hover:bg-hover smooth-transition">
+                        <td class="py-5 px-8 font-bold text-primary">${new Date(d.date).toLocaleDateString('en-IN', {month:'short', day:'numeric'})}</td>
+                        <td class="py-5 px-8 font-black text-xl text-primary">${this.fmtC(d.amount)}</td>
+                        <td class="py-5 px-8 font-medium text-secondary">${this.fmtC(d.rate)}/g</td>
+                        <td class="py-5 px-8 font-black text-right text-green-600 text-xl">${this.fmtW(d.grams)}</td>
+                    </tr>
+                `).join('');
+            },
+
+            showAddDepositForm() { document.getElementById('inline-deposit-form').classList.remove('hidden'); },
+            hideAddDepositForm() { document.getElementById('inline-deposit-form').classList.add('hidden'); },
+
+            switchBillTab(mode) {
+                State.billMode = mode;
+                document.querySelectorAll('.bill-tab').forEach(btn => {
+                    if(btn.dataset.type === mode) {
+                        btn.classList.add('bg-white', 'shadow-sm-soft', 'text-primary');
+                        btn.classList.remove('text-secondary', 'hover:text-primary');
+                    } else {
+                        btn.classList.remove('bg-white', 'shadow-sm-soft', 'text-primary');
+                        btn.classList.add('text-secondary', 'hover:text-primary');
+                    }
+                });
+
+                if(mode === 'investment') {
+                    document.getElementById('bill-search-wrapper').classList.remove('hidden');
+                    document.getElementById('bill-walkin-wrapper').classList.add('hidden');
+                    if(State.selectedCustomer) {
+                        document.getElementById('bill-selected-customer').classList.remove('hidden');
+                    }
+                } else {
+                    document.getElementById('bill-search-wrapper').classList.add('hidden');
+                    document.getElementById('bill-selected-customer').classList.add('hidden');
+                    document.getElementById('bill-walkin-wrapper').classList.remove('hidden');
+                    State.selectedCustomer = null;
+                }
+                Calc.updateBillRate();
+            },
+
+            loadBillCustomer(id) {
+                const c = State.customers.find(x => x.id === id);
+                if(!c) return;
+                State.selectedCustomer = c;
+                document.getElementById('bill-search-results').classList.add('hidden');
+                document.getElementById('bill-search').value = '';
+                
+                document.getElementById('bsc-name').textContent = c.name;
+                document.getElementById('bsc-phone').textContent = c.phone;
+                
+                let totGold = c.deposits.reduce((sum, d) => sum + d.grams, 0);
+                document.getElementById('bsc-gold').textContent = this.fmtW(totGold);
+                document.getElementById('bill-selected-customer').classList.remove('hidden');
+
+                document.getElementById('bill-product').value = c.product;
+                document.getElementById('bill-gold-type').value = c.goldType;
+                Calc.updateBillRate(); // Triggers fresh calculation
+            },
+
+            openPrint() {
+                document.getElementById('p-sd-gst').textContent = State.settings.gstNumber;
+                document.getElementById('p-sd-address').textContent = State.settings.shopAddress;
+                document.getElementById('p-sd-phone').textContent = State.settings.phone;
+                document.getElementById('p-sd-billbook').textContent = State.settings.billBook;
+                document.getElementById('p-sd-footer').textContent = State.settings.footer;
+                
+                const po = document.getElementById('print-overlay');
+                po.classList.remove('opacity-0', 'pointer-events-none');
+                po.classList.add('opacity-100', 'pointer-events-auto', 'flex');
+            },
+            closePrint() {
+                const po = document.getElementById('print-overlay');
+                po.classList.remove('opacity-100', 'pointer-events-auto', 'flex');
+                po.classList.add('opacity-0', 'pointer-events-none');
+            }
+        };
+
+        // ================= CALCULATIONS =================
+        const Calc = {
+            previewNewCustomerGold() {
+                const amtInput = document.getElementById('nc-amount');
+                if(!amtInput) return;
+                
+                const amt = parseFloat(amtInput.value) || 0;
+                const type = document.getElementById('nc-gold-type').value;
+                const rate = type === '24KT' ? State.rates.k24 : type === 'Silver' ? State.rates.silver : State.rates.k22;
+                
+                document.getElementById('nc-rate-preview').textContent = UI.fmtC(rate) + ' /g';
+                document.getElementById('nc-gold-preview').textContent = UI.fmtW(amt / rate);
+            },
+
+            previewInlineDeposit() {
+                if(!State.selectedCustomer) return;
+                const amt = parseFloat(document.getElementById('id-amount').value) || 0;
+                const type = State.selectedCustomer.goldType;
+                const rate = type === '24KT' ? State.rates.k24 : type === 'Silver' ? State.rates.silver : State.rates.k22;
+                document.getElementById('id-preview').textContent = UI.fmtW(amt / rate);
+            },
+
+            updateBillRate() {
+                const typeEl = document.getElementById('bill-gold-type');
+                if(!typeEl) return;
+                
+                const type = typeEl.value;
+                const rate = type === '24KT' ? State.rates.k24 : type === 'Silver' ? State.rates.silver : State.rates.k22;
+                document.getElementById('bill-rate').value = rate;
+                this.calculateFinalBill();
+            },
+
+            updateHmCount(diff) {
+                const el = document.getElementById('bill-hm-count');
+                let v = parseInt(el.value) || 0;
+                v += diff;
+                if(v < 0) v = 0;
+                el.value = v;
+                this.calculateFinalBill();
+            },
+
+            calculateFinalBill() {
+                // Fetch dynamic values safely
+                const rate = parseFloat(document.getElementById('bill-rate').value) || 0;
+                const weight = parseFloat(document.getElementById('bill-weight').value) || 0;
+                const makingPct = parseFloat(document.getElementById('bill-making').value) || 0;
+                const hmCount = parseInt(document.getElementById('bill-hm-count').value) || 0;
+
+                // Handle Investment mode deduction
+                let investedGold = 0;
+                if(State.billMode === 'investment' && State.selectedCustomer) {
+                    investedGold = State.selectedCustomer.deposits.reduce((sum, d) => sum + d.grams, 0);
+                }
+                const billableWeight = Math.max(0, weight - investedGold);
+
+                // --- CORE FORMULA LOGIC ---
+                // STEP 1: Gold Value (using billable weight to ensure investment remains factored)
+                const goldValue = billableWeight * rate;
+
+                // STEP 2: Making Charge
+                const makingAmt = goldValue * (makingPct / 100);
+
+                // STEP 3: GST (3% on Gold Value + Making Charge)
+                const gstAmt = (goldValue + makingAmt) * 0.03;
+
+                // STEP 4: HM Charge
+                const hmChargeAmt = (State.settings.hmCharge || 0) * hmCount;
+
+                // STEP 5: Subtotal
+                const subtotal = goldValue + makingAmt + gstAmt + hmChargeAmt;
+
+                // STEP 6: Old Gold Exchange (GST Exempt)
+                const oldWeight = parseFloat(document.getElementById('bill-old-weight').value) || 0;
+                const oldPurity = document.getElementById('bill-old-purity').value;
+                let oldRate = 0;
+                if(oldPurity === '24KT') oldRate = State.rates.k24 || 0;
+                else if(oldPurity === '22KT') oldRate = State.rates.k22 || 0;
+                else if(oldPurity === '18KT') oldRate = (State.rates.k24 || 0) * 0.75;
+                else if(oldPurity === 'Silver') oldRate = State.rates.silver || 0;
+                
+                const oldVal = oldWeight * oldRate;
+
+                // STEP 7: Final Payable
+                const finalPayable = Math.max(0, subtotal - oldVal);
+
+                // --- DOM UPDATES ---
+                const setContent = (id, val) => {
+                    const el = document.getElementById(id);
+                    if(el) el.textContent = val;
+                };
+
+                setContent('calc-nw', UI.fmtW(weight));
+                setContent('calc-ig', "- " + UI.fmtW(investedGold));
+                setContent('calc-bw', UI.fmtW(billableWeight));
+                
+                setContent('calc-gv', UI.fmtC(goldValue));
+                setContent('lbl-mak-pct', makingPct);
+                setContent('calc-mak', UI.fmtC(makingAmt));
+                setContent('calc-gst-amt', UI.fmtC(gstAmt));
+                
+                setContent('lbl-hm-count', hmCount);
+                setContent('calc-hm-amt', UI.fmtC(hmChargeAmt));
+                
+                setContent('calc-sub', UI.fmtC(subtotal));
+                setContent('calc-old', "- " + UI.fmtC(oldVal));
+                setContent('calc-final', UI.fmtC(finalPayable));
+            }
+        };
+
+        // ================= MAIN APP =================
+        const App = {
+            init() {
+                Storage.init();
+                UI.init();
+            },
+
+            login() {
+                const u = document.getElementById('login-user').value;
+                const p = document.getElementById('login-pass').value;
+                if(u === 'admin' && p === 'Modern@321') {
+                    State.isManagerLoggedIn = true;
+                    document.getElementById('login-pass').value = '';
+                    UI.openSettingsAuth();
+                } else {
+                    UI.showToast("Invalid Credentials");
+                }
+            },
+
+            logout() {
+                State.isManagerLoggedIn = false;
+                UI.closeAll();
+                UI.showToast("Manager Logged Out");
+            },
+
+            saveSettings() {
+                State.rates = {
+                    k22: parseFloat(document.getElementById('set-rate-22k').value) || State.rates.k22,
+                    k24: parseFloat(document.getElementById('set-rate-24k').value) || State.rates.k24,
+                    silver: parseFloat(document.getElementById('set-rate-silver').value) || State.rates.silver
+                };
+                State.settings = {
+                    hmCharge: parseFloat(document.getElementById('set-hm').value) || 0,
+                    gstNumber: document.getElementById('set-gst').value,
+                    billBook: document.getElementById('set-billbook').value,
+                    shopAddress: document.getElementById('set-address').value,
+                    phone: document.getElementById('set-phone').value,
+                    footer: document.getElementById('set-footer').value
+                };
+                Storage.save();
+                UI.updateDashboardRates();
+                Sync.send('updateRates', State.rates);
+                UI.showToast("Settings Saved Successfully");
+            },
+
+            processNewCustomer(e) {
+                e.preventDefault();
+                const type = document.getElementById('nc-gold-type').value;
+                const rate = type === '24KT' ? State.rates.k24 : type === 'Silver' ? State.rates.silver : State.rates.k22;
+                const amount = parseFloat(document.getElementById('nc-amount').value);
+                if (!amount) return UI.showToast("Please enter valid amount");
+                
+                const grams = amount / rate;
+                const now = new Date();
+                const deposit = {
+                    id: 'D'+Date.now(),
+                    date: now.toISOString().split('T')[0],
+                    time: now.toTimeString().slice(0,5),
+                    amount, rate, grams, type
+                };
+
+                const customer = {
+                    id: 'C'+Date.now(),
+                    name: document.getElementById('nc-name').value,
+                    phone: document.getElementById('nc-phone').value,
+                    address: document.getElementById('nc-address').value,
+                    goldType: type,
+                    product: document.getElementById('nc-product').value,
+                    deposits: [deposit],
+                    bills: []
+                };
+
+                State.customers.push(customer);
+                Storage.save();
+                Sync.send('saveCustomer', customer);
+                
+                UI.closeAll();
+                this.renderReceipt(customer, deposit);
+            },
+
+            handleSearch() {
+                const term = document.getElementById('search-input').value.toLowerCase();
+                const res = State.customers.filter(c => c.name.toLowerCase().includes(term) || c.phone.includes(term) || c.id.toLowerCase().includes(term)).slice(0, 5);
+                UI.renderSearchResults(res, 'search-results-dropdown', 'UI.loadProfile');
+            },
+
+            handleBillSearch() {
+                const term = document.getElementById('bill-search').value.toLowerCase();
+                const res = State.customers.filter(c => c.name.toLowerCase().includes(term) || c.phone.includes(term) || c.id.toLowerCase().includes(term)).slice(0, 5);
+                UI.renderSearchResults(res, 'bill-search-results', 'UI.loadBillCustomer');
+            },
+
+            saveInlineDeposit() {
+                if(!State.selectedCustomer) return;
+                const c = State.selectedCustomer;
+                const amount = parseFloat(document.getElementById('id-amount').value);
+                if(!amount) return UI.showToast("Enter amount");
+                
+                const type = c.goldType;
+                const rate = type === '24KT' ? State.rates.k24 : type === 'Silver' ? State.rates.silver : State.rates.k22;
+                
+                const now = new Date();
+                const deposit = {
+                    id: 'D'+Date.now(),
+                    date: now.toISOString().split('T')[0],
+                    time: now.toTimeString().slice(0,5),
+                    amount, rate, grams: amount/rate, type
+                };
+
+                c.deposits.push(deposit);
+                Storage.save();
+                Sync.send('saveDeposit', { customerId: c.id, deposit });
+                
+                UI.closeAll();
+                this.renderReceipt(c, deposit);
+            },
+
+            deleteCustomer() {
+                if(!State.selectedCustomer) return;
+                const c = State.selectedCustomer;
+                State.customers = State.customers.filter(x => x.id !== c.id);
+                Storage.save();
+                Sync.send('deleteCustomer', { customerId: c.id });
+                
+                UI.closeDeleteConfirm();
+                UI.showToast("Customer Deleted Successfully");
+                
+                document.getElementById('customer-profile-area').classList.add('hidden');
+                document.getElementById('search-input').value = '';
+                State.selectedCustomer = null;
+            },
+
+            renderReceipt(customer, deposit) {
+                document.getElementById('p-doc-type').textContent = "DEPOSIT RECEIPT";
+                document.getElementById('p-no').textContent = deposit.id;
+                document.getElementById('p-date').textContent = new Date().toLocaleDateString('en-IN');
+                
+                let historyHtml = '';
+                let totGold = 0, totAmt = 0;
+                customer.deposits.forEach(d => {
+                    totAmt += d.amount;
+                    totGold += d.grams;
+                    historyHtml += `
+                        <tr class="border-b print-border border-border text-[13px] font-medium">
+                            <td class="py-3 px-2">${new Date(d.date).toLocaleDateString('en-IN', {month:'short', day:'numeric', year:'numeric'})}</td>
+                            <td class="py-3 px-2">${UI.fmtC(d.amount)}</td>
+                            <td class="py-3 px-2 text-secondary">${d.rate}/g</td>
+                            <td class="py-3 px-2 text-right font-bold text-primary">${UI.fmtW(d.grams)}</td>
+                        </tr>
+                    `;
+                });
+
+                const currRate = customer.goldType === '24KT' ? State.rates.k24 : customer.goldType === 'Silver' ? State.rates.silver : State.rates.k22;
+                const currVal = totGold * currRate;
+
+                const content = `
+                    <div class="mb-8">
+                        <p class="text-[10px] uppercase tracking-[0.2em] text-secondary font-bold mb-2">Customer Details</p>
+                        <h3 class="text-xl font-bold">${customer.name}</h3>
+                        <p class="text-[13px] font-medium mt-1">${customer.phone}</p>
+                        <p class="text-[13px] mt-1">${customer.address || ''}</p>
+                    </div>
+
+                    <div class="mb-8 w-full">
+                        <div class="bg-hover p-6 rounded-2xl border print-border border-border mb-8 flex justify-between items-center w-full">
+                            <div>
+                                <p class="text-[11px] uppercase tracking-widest text-secondary font-bold mb-2">Deposit Amount</p>
+                                <p class="text-[28px] font-black">${UI.fmtC(deposit.amount)}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[11px] uppercase tracking-widest text-secondary font-bold mb-2">Gold Added</p>
+                                <p class="text-[28px] font-black text-green-700">${UI.fmtW(deposit.grams)}</p>
+                            </div>
+                        </div>
+
+                        <h4 class="text-[13px] font-black uppercase tracking-[0.2em] mb-3 border-b print-border border-border pb-2">Complete Investment History</h4>
+                        <table class="w-full text-left font-mono">
+                            <thead>
+                                <tr class="text-[10px] uppercase tracking-widest text-secondary font-bold border-b-[2px] print-border border-primary">
+                                    <th class="py-2 px-2">Date</th>
+                                    <th class="py-2 px-2">Amount</th>
+                                    <th class="py-2 px-2">Rate</th>
+                                    <th class="py-2 px-2 text-right">Gold Purchased</th>
+                                </tr>
+                            </thead>
+                            <tbody>${historyHtml}</tbody>
+                        </table>
+                        
+                        <div class="mt-8 border-t-[3px] print-border border-primary pt-6 grid grid-cols-3 gap-6 bg-card p-6 rounded-2xl border border-border w-full">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-widest text-secondary font-bold mb-1">Total Invested</p>
+                                <p class="font-black text-xl">${UI.fmtC(totAmt)}</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] uppercase tracking-widest text-secondary font-bold mb-1 text-green-700">Total Gold</p>
+                                <p class="font-black text-xl text-green-700">${UI.fmtW(totGold)}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] uppercase tracking-widest text-secondary font-bold mb-1">Today's Approx Value</p>
+                                <p class="font-black text-xl">${UI.fmtC(currVal)}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('p-content-area').innerHTML = content;
+                UI.openPrint();
+            },
+
+            generateFinalBill() {
+                try {
+                    // Ensure fresh calculation prior to saving to prevent mismatches
+                    Calc.calculateFinalBill();
+
+                    const isWalkin = State.billMode === 'walkin';
+                    const name = isWalkin ? document.getElementById('bw-name').value.trim() : (State.selectedCustomer ? State.selectedCustomer.name : '');
+                    
+                    if(!name) {
+                        UI.showToast("Customer details missing");
+                        return;
+                    }
+                    
+                    const weight = parseFloat(document.getElementById('bill-weight').value) || 0;
+                    if(weight <= 0) {
+                        UI.showToast("Please enter a valid Gross Weight");
+                        return;
+                    }
+                    
+                    const phone = isWalkin ? document.getElementById('bw-phone').value.trim() : (State.selectedCustomer ? State.selectedCustomer.phone : '');
+                    const address = isWalkin ? document.getElementById('bw-address').value.trim() : (State.selectedCustomer ? State.selectedCustomer.address : '');
+                    
+                    const oldWeight = parseFloat(document.getElementById('bill-old-weight').value) || 0;
+                    const oldPurity = document.getElementById('bill-old-purity').value;
+                    let oldRate = 0;
+                    if(oldPurity === '24KT') oldRate = State.rates.k24 || 0;
+                    else if(oldPurity === '22KT') oldRate = State.rates.k22 || 0;
+                    else if(oldPurity === '18KT') oldRate = (State.rates.k24 || 0) * 0.75;
+                    else if(oldPurity === 'Silver') oldRate = State.rates.silver || 0;
+
+                    const billData = {
+                        id: 'INV'+Date.now().toString().slice(-6),
+                        mode: State.billMode,
+                        product: document.getElementById('bill-product').value || 'Jewellery',
+                        type: document.getElementById('bill-gold-type').value,
+                        rate: document.getElementById('bill-rate').value,
+                        weight: weight,
+                        nw: document.getElementById('calc-nw').textContent,
+                        ig: document.getElementById('calc-ig').textContent,
+                        bw: document.getElementById('calc-bw').textContent,
+                        gv: document.getElementById('calc-gv').textContent,
+                        makPct: document.getElementById('lbl-mak-pct').textContent,
+                        mak: document.getElementById('calc-mak').textContent,
+                        gst_amt: document.getElementById('calc-gst-amt').textContent,
+                        hmCount: document.getElementById('lbl-hm-count').textContent,
+                        hm: document.getElementById('calc-hm-amt').textContent,
+                        sub: document.getElementById('calc-sub').textContent,
+                        oldWeight: oldWeight,
+                        oldPurity: oldPurity,
+                        oldRate: oldRate,
+                        oldVal: document.getElementById('calc-old').textContent,
+                        final: document.getElementById('calc-final').textContent
+                    };
+
+                    if(!isWalkin && State.selectedCustomer) {
+                        if(!State.selectedCustomer.bills) {
+                            State.selectedCustomer.bills = [];
+                        }
+                        State.selectedCustomer.bills.push(billData);
+                        Storage.save();
+                    }
+                    
+                    Sync.send('saveInvoice', { customerName: name, phone, bill: billData });
+
+                    document.getElementById('p-doc-type').textContent = "FINAL TAX INVOICE";
+                    document.getElementById('p-no').textContent = billData.id;
+                    document.getElementById('p-date').textContent = new Date().toLocaleDateString('en-IN');
+
+                    // Invoice Layout reflecting the precise billing formula logic
+                    const content = `
+                        <div class="mb-8">
+                            <p class="text-[10px] uppercase tracking-[0.2em] text-secondary font-bold mb-2">Billed To</p>
+                            <h3 class="text-xl font-bold">${name}</h3>
+                            <p class="text-[13px] font-medium mt-1">${phone}</p>
+                            <p class="text-[13px] mt-1">${address || ''}</p>
+                        </div>
+
+                        <div class="w-full">
+                            <table class="w-full text-left font-mono mb-6 border-collapse">
+                                <thead>
+                                    <tr class="text-[10px] uppercase tracking-widest text-secondary font-bold border-b-[3px] print-border border-primary">
+                                        <th class="py-3 px-2">Description</th>
+                                        <th class="py-3 px-2 text-center">Purity & Rate</th>
+                                        <th class="py-3 px-2 text-right">Gross Weight</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b print-border border-border">
+                                        <td class="py-4 px-2 font-bold text-lg">${billData.product}</td>
+                                        <td class="py-4 px-2 text-center text-[14px] font-medium">${billData.type} @ ${UI.fmtC(billData.rate)}/g</td>
+                                        <td class="py-4 px-2 text-right font-black text-xl">${billData.nw}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="flex justify-between items-start gap-8 w-full">
+                                <div class="flex-1 font-sans space-y-4">
+                                    ${billData.mode === 'investment' ? `
+                                    <div class="bg-app p-5 border print-border border-border rounded-xl shadow-sm-soft">
+                                        <p class="font-black uppercase tracking-[0.2em] text-[11px] border-b print-border border-border pb-2 mb-3">Investment Used</p>
+                                        <div class="space-y-2 text-[13px] font-medium">
+                                            <div class="flex justify-between"><span>Total Gold Purchased:</span> <span class="font-mono text-green-700 font-bold">${billData.ig.replace('- ', '')}</span></div>
+                                            <div class="flex justify-between"><span>Gold Used in this Bill:</span> <span class="font-mono">${billData.nw}</span></div>
+                                            <div class="flex justify-between font-black pt-2 border-t print-border border-border text-primary"><span>Remaining Billable Gold:</span> <span class="font-mono text-[14px]">${billData.bw}</span></div>
+                                        </div>
+                                    </div>` : ''}
+                                    
+                                    ${billData.oldWeight > 0 ? `
+                                    <div class="p-5 border-2 print-border border-border border-dashed rounded-xl bg-card">
+                                        <p class="font-black text-[11px] tracking-widest uppercase mb-3 text-secondary">Old Gold Exchange <span class="text-[10px] text-green-600 ml-1">(GST Exempt)</span></p>
+                                        <div class="space-y-2 text-[13px] font-medium">
+                                            <div class="flex justify-between"><span>Weight Received:</span> <span class="font-mono">${billData.oldWeight} g</span></div>
+                                            <div class="flex justify-between"><span>Purity / Rate:</span> <span class="font-mono">${billData.oldPurity} @ ${UI.fmtC(billData.oldRate)}/g</span></div>
+                                            <div class="flex justify-between font-bold text-green-700 text-[14px] border-t print-border border-border pt-2 mt-2"><span>Exchange Value:</span> <span class="font-mono">${billData.oldVal.replace('- ', '')}</span></div>
+                                        </div>
+                                    </div>` : ''}
+                                </div>
+                                
+                                <div class="w-[45%] font-mono text-[13px] space-y-2.5 font-medium bg-card p-6 rounded-xl border print-border border-border shadow-sm-soft">
+                                    <div class="flex justify-between"><span>Gold Value Charge:</span> <span>${billData.gv}</span></div>
+                                    <div class="flex justify-between"><span>Making Charge (${billData.makPct}%):</span> <span>${billData.mak}</span></div>
+                                    <div class="flex justify-between"><span>GST (3%):</span> <span class="text-primary font-bold">${billData.gst_amt}</span></div>
+                                    <div class="flex justify-between"><span>HM Charge (${billData.hmCount} pcs):</span> <span>${billData.hm}</span></div>
+                                    
+                                    <div class="flex justify-between font-bold border-t border-b border-dashed print-border border-border py-2 my-1"><span>Subtotal:</span> <span class="text-[14px]">${billData.sub}</span></div>
+                                    
+                                    ${billData.oldWeight > 0 ? `
+                                    <div class="flex justify-between text-green-700 pt-1"><span>Old Gold Exchg:</span> <span>${billData.oldVal}</span></div>` : ''}
+                                    
+                                    <div class="flex justify-between font-sans text-[20px] font-black pt-4 border-t-[2px] print-border border-primary mt-2">
+                                        <span class="tracking-widest">FINAL PAYABLE:</span> <span>${billData.final}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('p-content-area').innerHTML = content;
+                    UI.closeAll();
+                    UI.openPrint();
+                } catch (err) {
+                    console.error("Critical Generation Error:", err);
+                    UI.showToast("Error generating bill: " + err.message);
+                }
+            },
+
+            downloadPDF() {
+                const element = document.getElementById('print-area');
+                
+                // Ensure all images are fully loaded before rendering to prevent missing logos in PDF
+                const images = Array.from(element.getElementsByTagName('img'));
+                Promise.all(images.map(img => {
+                    if (img.complete) return Promise.resolve();
+                    return new Promise(resolve => { img.onload = resolve; img.onerror = resolve; });
+                })).then(() => {
+                    html2canvas(element, { scale: 3, useCORS: true, allowTaint: true, logging: false }).then(canvas => {
+                        try {
+                            const imgData = canvas.toDataURL('image/png', 1.0);
+                            const { jsPDF } = window.jspdf; 
+                            const pdf = new jsPDF('p', 'mm', 'a4');
+                            const pdfWidth = 210; 
+                            const pdfHeight = 297; 
+                            
+                            const ratio = Math.min(pdfWidth / canvas.width, pdfHeight / canvas.height);
+                            const finalW = canvas.width * ratio;
+                            const finalH = canvas.height * ratio;
+                            
+                            pdf.addImage(imgData, 'PNG', 0, 0, finalW, finalH);
+                            pdf.save(`TMJH_${document.getElementById('p-no').textContent}.pdf`);
+                        } catch (err) {
+                            console.error("PDF generation step failed:", err);
+                            UI.showToast("PDF save failed.");
+                        }
+                    }).catch(err => {
+                        console.error("Canvas capture failed:", err);
+                        UI.showToast("Failed to render document.");
+                    });
+                });
+            },
+
+            downloadImage() {
+                const element = document.getElementById('print-area');
+                
+                html2canvas(element, { scale: 3, useCORS: true, allowTaint: true, logging: false }).then(canvas => {
+                    try {
+                        const link = document.createElement('a');
+                        link.download = `TMJH_${document.getElementById('p-no').textContent}.png`;
+                        link.href = canvas.toDataURL('image/png', 1.0);
+                        link.click();
+                    } catch(err) {
+                        console.error("Image generation failed:", err);
+                        UI.showToast("Image save failed.");
+                    }
+                }).catch(err => {
+                    console.error("Canvas capture failed:", err);
+                    UI.showToast("Failed to render image.");
+                });
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => { App.init(); });
+
+    </script>
+</body>
+</html>
